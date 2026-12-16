@@ -1,0 +1,148 @@
+'use strict';
+const KEY='zikrpro.v1', $=s=>document.querySelector(s);
+const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return iso(d)};
+const Z=(id,n,ar,t,g,fav=true)=>({id,n,ar,t,g,fav});
+const fresh=()=>({z:[Z('sub','SubhanAllah','سُبْحَانَ اللّٰه','Gepriesen sei Allah',33),Z('ham','Alhamdulillah','اَلْحَمْدُ لِلّٰه','Alles Lob gebührt Allah',33),Z('akb','Allahu Akbar','اَللّٰهُ أَكْبَر','Allah ist am größten',34),Z('ist','Astaghfirullah','أَسْتَغْفِرُ اللّٰه','Ich bitte Allah um Vergebung',100),Z('lai','La ilaha illallah','لَا إِلٰهَ إِلَّا اللّٰه','Es gibt keinen Gott außer Allah',100,false),Z('sal','Salawat','اَللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّد','O Allah, segne Muhammad',100,false)],
+sel:'sub',days:{},off:{},undo:[],set:{theme:'auto',vib:true,design:'beads',mode:'goal',ramadan:'auto',rem:'',seen:''}});
+let S,D,tab='home',range=7,editId=null;
+
+function load(){
+  let raw=null;try{raw=localStorage.getItem(KEY);S=JSON.parse(raw)}catch(e){S=null;if(raw)try{localStorage.setItem(KEY+'.defekt',raw)}catch(_){}}
+  if(!valid(S)){const id=uid();S={cur:id,p:[{id,name:'Ich',d:fresh()}]}}
+  D=(S.p.find(p=>p.id===S.cur)||S.p[0]).d;
+}
+function valid(s){const ok=i=>/^[a-z0-9]+$/i.test(i);
+  return !!s&&Array.isArray(s.p)&&s.p.length>0&&s.p.every(p=>ok(p.id)&&p.d&&Array.isArray(p.d.z)&&p.d.z.length&&p.d.z.every(z=>ok(z.id)&&z.g>0)&&p.d.days&&p.d.off&&Array.isArray(p.d.undo)&&p.d.set)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Speichern nicht möglich. Privatmodus oder Speicher voll?')}}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove('show'),2800)}
+
+const zik=()=>D.z.find(z=>z.id===D.sel)||D.z[0];
+const done=(day,id)=>D.days[day]?.[id]||0;                       // Statistik
+const cur=(id,day=iso())=>Math.max(0,done(day,id)-(D.off[day]?.[id]||0)); // Zählerstand
+const put=(o,day,id,v)=>{(o[day]??={})[id]=v};
+const sum=day=>Object.values(D.days[day]||{}).reduce((a,b)=>a+b,0);
+const push=u=>{D.undo.push(u);if(D.undo.length>100)D.undo.shift()};
+const buzz=p=>{if(D.set.vib&&navigator.vibrate)navigator.vibrate(p)};
+
+function count(){
+  const z=zik(),day=iso();
+  if(D.set.mode==='down'&&cur(z.id)>=z.g){toast('Ziel erreicht');return}
+  put(D.days,day,z.id,done(day,z.id)+1);push({k:'c',day,id:z.id});
+  const n=cur(z.id),hit=n%z.g===0;
+  buzz(hit?[80,60,80]:15);
+  if(hit){toast(z.n+': Ziel erreicht');
+    if(D.set.mode==='seq'){const f=D.z.filter(x=>x.fav),l=f.length?f:D.z;D.sel=l[(l.findIndex(x=>x.id===z.id)+1)%l.length].id}}
+  save();render();
+}
+function minus(){const z=zik(),day=iso();if(!cur(z.id))return toast('Der Zähler steht auf 0');
+  put(D.days,day,z.id,done(day,z.id)-1);push({k:'m',day,id:z.id});save();render()}
+function undo(){const u=D.undo.pop();if(!u)return toast('Nichts rückgängig zu machen');
+  if(u.k==='r')u.list.forEach(([id,v])=>put(D.off,u.day,id,v));
+  else{put(D.days,u.day,u.id,Math.max(0,done(u.day,u.id)+(u.k==='c'?-1:1)));D.sel=u.id}
+  save();render()}
+function reset(all){const day=iso(),ids=all?D.z.map(z=>z.id):[zik().id];
+  if(all&&!confirm('Alle heutigen Zähler auf 0 setzen? Die Statistik bleibt erhalten.'))return;
+  push({k:'r',day,list:ids.map(id=>[id,D.off[day]?.[id]||0])});ids.forEach(id=>put(D.off,day,id,done(day,id)));save();render()}
+
+function streak(){let n=0,i=sum(ago(0))?0:1;while(sum(ago(i))){n++;i++}
+  let best=0,run=0,prev=0;Object.keys(D.days).filter(sum).sort().forEach(k=>{const t=Date.parse(k);run=t-prev===864e5?run+1:1;prev=t;best=Math.max(best,run)});return[n,best]}
+function hijri(d=new Date()){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(d);
+  return{d:+p.find(x=>x.type==='day').value,m:+p.find(x=>x.type==='month').value}}catch(e){return{d:0,m:0}}}
+const isRam=()=>D.set.ramadan==='on'||(D.set.ramadan==='auto'&&hijri().m===9);
+
+const tiles=a=>'<div class="tiles">'+a.map(([v,l])=>`<div><b class="num" style="font-size:24px">${v}</b><span class="mute">${l}</span></div>`).join('')+'</div>';
+const btn=(a,l,v='',c='')=>`<button data-a="${a}" data-v="${v}" class="${c}">${l}</button>`;
+const sel=(k,l,o)=>`<label>${l}<select data-s="${k}">${o.map(([v,t])=>`<option value="${v}"${String(D.set[k])===v?' selected':''}>${t}</option>`).join('')}</select></label>`;
+
+function ring(z,n){
+  const g=z.g,r=n&&n%g===0?g:n%g,p=D.set.mode==='down'?Math.min(n/g,1):r/g;
+  if(D.set.design==='plain')return'';
+  if(D.set.design==='ring')return`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="100" cy="100" r="90" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="565.5" stroke-dashoffset="${565.5*(1-p)}"/></svg>`;
+  let s='';for(let i=0;i<33;i++){const a=i/33*2*Math.PI-Math.PI/2;s+=`<circle cx="${100+90*Math.cos(a)}" cy="${100+90*Math.sin(a)}" r="7" fill="var(${i<Math.round(p*33)?'--acc':'--line'})"/>`}
+  return`<svg viewBox="0 0 200 200">${s}</svg>`;
+}
+const views={
+home(){const z=zik(),n=cur(z.id),m=D.set.mode,shown=m==='down'?Math.max(0,z.g-n):m==='round'?(n&&n%z.g===0?z.g:n%z.g):n;
+  const sub=m==='down'?'noch übrig':m==='round'?`Runde ${Math.max(1,Math.ceil(n/z.g))} · je ${z.g}`:`von ${z.g}`;
+  const list=[...D.z].sort((a,b)=>b.fav-a.fav);
+  return`<div class="chips">${list.map(x=>btn('sel',esc(x.n),x.id,x.id===z.id?'on':'')).join('')}</div>
+  <p class="ar" lang="ar" dir="rtl">${esc(z.ar)}</p><p class="c mute">${esc(z.t)}</p>
+  <button id="tap" data-a="count" class="${D.set.design==='plain'?'flat':''}" aria-label="Zählen">${ring(z,n)}<span class="mid"><span class="num">${shown}</span><span class="mute">${sub}</span></span></button>
+  <div class="row">${btn('minus','− 1')}${btn('undo','Rückgängig')}${btn('reset','Zurücksetzen')}</div>
+  ${tiles([[sum(iso()),'heute'],[streak()[0],'Tage in Folge'],[D.z.filter(x=>cur(x.id)>=x.g).length+'/'+D.z.length,'Ziele']])}`},
+list(){const ram=isRam(),h=hijri();
+  let top='';if(ram){const day=h.m===9?h.d:0;top=`<h2>Ramadan${day?', Tag '+day:''}</h2>`;
+    if(day)top+=`<div class="moon">${Array.from({length:30},(_,i)=>`<span class="${i<day&&sum(ago(day-1-i))?'hit':''}">${i+1}</span>`).join('')}</div>`;
+    top+=`<p class="mute">Markiert sind Tage mit Zikr. Das Datum folgt dem Umm-al-Qura-Kalender und kann von der Mondsichtung abweichen.</p><div class="row">${btn('ramadd','Ramadan-Duas hinzufügen')}</div>`}
+  return top+`<h2>Fortschritt heute</h2>${[...D.z].sort((a,b)=>b.fav-a.fav).map(z=>`<div class="item"><div class="row">
+  <button data-a="open" data-v="${z.id}" class="grow">${esc(z.n)}<br><span class="mute">${cur(z.id)} / ${z.g}</span></button>
+  <button data-a="fav" data-v="${z.id}" aria-label="Favorit" aria-pressed="${z.fav}">${z.fav?'★':'☆'}</button>${btn('edit','✎',z.id)}${btn('del','✕',z.id)}</div>
+  <progress max="${z.g}" value="${Math.min(cur(z.id),z.g)}"></progress></div>`).join('')}
+  <div class="row">${btn('edit','Eigenen Zikr hinzufügen','','pri')}${btn('resetall','Alle zurücksetzen')}</div>`},
+stats(){const days=Array.from({length:range},(_,i)=>ago(range-1-i)),vals=days.map(sum),tot=vals.reduce((a,b)=>a+b,0),max=Math.max(1,...vals),[s,b]=streak();
+  const by=ks=>D.z.map(z=>[z.n,ks.reduce((a,k)=>a+done(k,z.id),0)]).sort((a,b)=>b[1]-a[1]),rows=by(days),top=Math.max(1,...rows.map(r=>r[1]));
+  return`<h2>Deine Statistik</h2><div class="row">${[[1,'Tag'],[7,'Woche'],[30,'Monat']].map(([v,l])=>btn('range',l,v,range===v?'on':'')).join('')}</div>
+  ${tiles([[tot,'Zikr'],[Math.round(tot/range),'Ø pro Tag'],[vals.filter(Boolean).length,'aktive Tage']])}
+  ${range>1?`<h2>Verlauf</h2><div class="bars">${vals.map((v,i)=>`<i style="height:${v/max*100}%" title="${days[i]}: ${v}"></i>`).join('')}</div><div class="row mute"><span>${days[0].slice(5).split('-').reverse().join('.')}.</span><span style="text-align:right">heute</span></div>`:''}
+  <h2>Nach Zikr</h2>${rows.map(([n,v])=>`<p>${esc(n)}: ${v}</p><progress max="${top}" value="${v}"></progress>`).join('')}
+  <h2>Gesamt</h2>${tiles([[Object.keys(D.days).reduce((a,k)=>a+sum(k),0),'insgesamt'],[s,'Serie'],[b,'beste Serie']])}`},
+more(){return`<h2>Zählen</h2>${sel('mode','Zählmodus',[['goal','Tagesziel'],['round','Runden'],['down','Countdown'],['seq','Gebetsfolge: Favoriten nacheinander']])}
+  ${sel('design','Tasbih-Design',[['beads','Perlenkette'],['ring','Ring'],['plain','Große Tippfläche']])}
+  ${sel('theme','Erscheinungsbild',[['auto','Wie das Gerät'],['light','Hell'],['dark','Dunkel']])}
+  ${sel('vib','Vibration',[['true','An'],['false','Aus']])}
+  ${navigator.vibrate?'':'<p class="mute">Dieses Gerät erlaubt Web-Apps keine Vibration (z. B. iPhone).</p>'}
+  ${sel('ramadan','Ramadan-Modus',[['auto','Automatisch'],['on','An'],['off','Aus']])}
+  <h2>Tägliche Erinnerung</h2><label>Uhrzeit<input type="time" data-s="rem" value="${esc(D.set.rem)}"></label>
+  <div class="row">${btn('ics','In den Kalender eintragen')}${btn('notify','Mitteilungen erlauben')}</div>
+  <p class="mute">Die App selbst erinnert nur, solange sie geöffnet ist. Für einen Alarm bei geschlossener App den Kalendereintrag nutzen.</p>
+  <h2>Personen auf diesem Gerät</h2><div class="chips">${S.p.map(p=>btn('person',esc(p.name),p.id,p.id===S.cur?'on':'')).join('')}</div>
+  <div class="row">${btn('padd','Hinzufügen')}${btn('pren','Umbenennen')}${btn('pdel','Entfernen')}</div>
+  <h2>Datensicherung</h2><div class="row">${btn('export','Sichern')}${btn('import','Wiederherstellen')}</div>
+  <h2>Auf dem iPhone installieren</h2><p class="mute">In Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. Alle Daten bleiben nur auf diesem Gerät. Die installierte App hat unter iOS einen eigenen Speicher.</p>`}
+};
+function render(){
+  const t=D.set.theme,dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches),h=document.documentElement;
+  h.dataset.theme=dark?'dark':'light';h.classList.toggle('ramadan',isRam());$('meta[name=theme-color]').content=dark?'#0d2420':'#eef2ec';
+  const x=$('.chips')?.scrollLeft||0;
+  $('#view').innerHTML=views[tab]();if($('.chips'))$('.chips').scrollLeft=x;
+  $('#who').textContent=S.p.find(p=>p.id===S.cur)?.name||S.p[0].name;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const acts={
+  tab:v=>{tab=v;scrollTo(0,0)},count,minus,undo,reset:()=>reset(false),resetall:()=>reset(true),
+  sel:v=>D.sel=v,open:v=>{D.sel=v;tab='home'},range:v=>range=+v,
+  fav:v=>{const z=D.z.find(z=>z.id===v);z.fav=!z.fav},
+  edit:v=>{editId=v;const f=$('#form'),z=D.z.find(z=>z.id===v)||{n:'',ar:'',t:'',g:33};f.reset();['n','ar','t','g'].forEach(k=>f.elements[k].value=z[k]);$('#dt').textContent=v?'Zikr bearbeiten':'Neuer Zikr';$('#dlg').returnValue='';$('#dlg').showModal()},
+  del:v=>{if(D.z.length<2)return toast('Ein Zikr muss bleiben');if(confirm('Diesen Zikr und seine Statistik löschen?')){D.z=D.z.filter(z=>z.id!==v);[D.days,D.off].forEach(o=>Object.values(o).forEach(d=>delete d[v]));D.undo=[];if(D.sel===v)D.sel=D.z[0].id}},
+  ramadd:()=>{[Z('iftar','Dua zum Fastenbrechen','ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللّٰه','Der Durst ist gegangen, die Adern sind befeuchtet, der Lohn steht fest, so Allah will',1),Z('qadr','Laylat al-Qadr','اَللّٰهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي','O Allah, Du bist vergebend und liebst die Vergebung, so vergib mir',100)].forEach(z=>{if(!D.z.some(x=>x.id===z.id))D.z.push(z)});toast('Ramadan-Duas sind in deiner Liste')},
+  person:v=>S.cur=v,
+  padd:()=>{const n=prompt('Name der Person')?.trim();if(n){const id=uid();S.p.push({id,name:n.slice(0,30),d:fresh()});S.cur=id}},
+  pren:()=>{const p=S.p.find(p=>p.id===S.cur),n=prompt('Neuer Name',p.name)?.trim();if(n)p.name=n.slice(0,30)},
+  pdel:()=>{if(S.p.length<2)return toast('Eine Person muss bleiben');if(confirm('Diese Person mit allen Daten entfernen?')){S.p=S.p.filter(p=>p.id!==S.cur);S.cur=S.p[0].id}},
+  ics:()=>{if(!D.set.rem)return toast('Zuerst eine Uhrzeit wählen');const t=D.set.rem.replace(':','')+'00',d=iso().replace(/-/g,'');
+    download('zikr-erinnerung.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Zikr//DE','BEGIN:VEVENT','UID:'+uid()+'@zikr','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+d+'T'+t,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Zeit für Zikr','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Zeit für Zikr','TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n'),'text/calendar')},
+  notify:async()=>{if(!('Notification'in window))return toast('Mitteilungen werden hier nicht unterstützt');toast(await Notification.requestPermission()==='granted'?'Mitteilungen erlaubt':'Mitteilungen nicht erlaubt')},
+  export:()=>download('zikr-sicherung-'+iso()+'.json',JSON.stringify(S),'application/json'),
+  import:()=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const s=JSON.parse(await i.files[0].text());if(!valid(s))throw 0;if(!confirm('Alle Daten auf diesem Gerät durch die Sicherung ersetzen?'))return;S=s;save();load();render();toast('Wiederhergestellt')}catch(e){toast('Diese Datei ist keine gültige Zikr-Sicherung')}};i.click()}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a;acts[a](b.dataset.v);
+  if(!['count','minus','undo','reset','resetall','ics','notify','export','import','edit'].includes(a)){D=(S.p.find(p=>p.id===S.cur)||S.p[0]).d;save();render()}});
+document.addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;D.set[k]=k==='vib'?e.target.value==='true':e.target.value;if(k==='rem')D.set.seen='';save();render()});
+$('#dlg').addEventListener('close',()=>{if($('#dlg').returnValue!=='ok')return;const f=$('#form').elements,o={n:f.n.value.trim(),ar:f.ar.value.trim(),t:f.t.value.trim(),g:Math.max(1,Math.floor(+f.g.value)||33)};
+  if(!o.n)return;if(editId)Object.assign(D.z.find(z=>z.id===editId),o);else{const id=uid();D.z.push({id,fav:true,...o});D.sel=id}save();render()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='home'&&!e.repeat&&!e.target.closest('button,input,select,dialog')){e.preventDefault();count()}});
+function remind(){const n=new Date(),t=n.toTimeString().slice(0,5);if(!D.set.rem||t<D.set.rem||D.set.seen===iso())return;
+  D.set.seen=iso();save();toast('Zeit für Zikr');
+  if(window.Notification?.permission==='granted')navigator.serviceWorker?.ready.then(r=>r.showNotification('Zeit für Zikr',{icon:'icon-192.png'}))}
+let today=iso();
+function tick(){if(today!==iso()){today=iso();render()}remind()}
+setInterval(tick,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();tick();render()}});
+addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
+load();save();render();remind();
+navigator.storage?.persist?.();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
