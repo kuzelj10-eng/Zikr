@@ -12,7 +12,7 @@ function mig(d){if(d.ver===4)return d;
   const def=[Z('sub','SubhanAllah','سُبْحَانَ اللّٰه','Gepriesen sei Allah',33),Z('ham','Alhamdulillah','اَلْحَمْدُ لِلّٰه','Alles Lob gebührt Allah',33),Z('akb','Allahu Akbar','اَللّٰهُ أَكْبَر','Allah ist am größten',33),Z('lai','La ilaha illallah','لَا إِلٰهَ إِلَّا اللّٰه','Es gibt keinen Gott außer Allah',1),Z('sal','Salawat','اَللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّد','O Allah, segne Muhammad',100),Z('ist','Astaghfirullah','أَسْتَغْفِرُ اللّٰه','Ich bitte Allah um Vergebung',100),Z('haw','La hawla wa la quwwata illa billah','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰه','Es gibt keine Macht und keine Kraft außer durch Allah',100)];
   d.z=[...def.map(x=>({...(d.z.find(z=>z.id===x.id)||x),g:x.g,fav:true})),...d.z.filter(z=>!def.some(x=>x.id===z.id))];
   d.set.lang??='de';d.set.sound??=true;return up()}
-const BS={'Bukhari 5017: in die Hände hauchen, über den Körper streichen, 3×':'Bukhari 5017: puhni u dlanove i potari tijelo, 3×','Bukhari 5016: Bei Krankheit las er Al-Falaq und An-Nas.':'Bukhari 5016: u bolesti je učio Felek i Nas.','an-Nasa’i (as-Sunan al-Kubra), sahih nach al-Albani. Nicht bei Bukhari/Muslim.':'an-Nesai (es-Sunen el-Kubra), sahih po Albaniju. Nije kod Buharije/Muslima.','Bukhari 5010 (vor dem Schlafen)':'Bukhari 5010 (prije spavanja)','Duas':'Dove','Es gibt keinen Gott außer Allah, allein, ohne Teilhaber. Ihm gehören Herrschaft und Lob, und Er hat Macht über alles.':'Nema boga osim Allaha, Jedinog, koji nema sudruga. Njemu pripada vlast i hvala i On sve može.','Zählen':'Brojač','Adhkar':'Zikrovi','Statistik':'Statistika','Mehr':'Više','Rückgängig':'Poništi','Zurücksetzen':'Resetuj','heute':'danas','Tage in Folge':'dana zaredom','Ziele':'ciljevi','von':'od','noch übrig':'preostalo','Runde':'Krug','Tasbih':'Tesbih',
+const BS={'Begrüßung beim Öffnen':'Selam pri otvaranju','Bukhari 5017: in die Hände hauchen, über den Körper streichen, 3×':'Bukhari 5017: puhni u dlanove i potari tijelo, 3×','Bukhari 5016: Bei Krankheit las er Al-Falaq und An-Nas.':'Bukhari 5016: u bolesti je učio Felek i Nas.','an-Nasa’i (as-Sunan al-Kubra), sahih nach al-Albani. Nicht bei Bukhari/Muslim.':'an-Nesai (es-Sunen el-Kubra), sahih po Albaniju. Nije kod Buharije/Muslima.','Bukhari 5010 (vor dem Schlafen)':'Bukhari 5010 (prije spavanja)','Duas':'Dove','Es gibt keinen Gott außer Allah, allein, ohne Teilhaber. Ihm gehören Herrschaft und Lob, und Er hat Macht über alles.':'Nema boga osim Allaha, Jedinog, koji nema sudruga. Njemu pripada vlast i hvala i On sve može.','Zählen':'Brojač','Adhkar':'Zikrovi','Statistik':'Statistika','Mehr':'Više','Rückgängig':'Poništi','Zurücksetzen':'Resetuj','heute':'danas','Tage in Folge':'dana zaredom','Ziele':'ciljevi','von':'od','noch übrig':'preostalo','Runde':'Krug','Tasbih':'Tesbih',
 'Gepriesen sei Allah':'Slavljen neka je Allah','Alles Lob gebührt Allah':'Hvala pripada Allahu','Allah ist am größten':'Allah je najveći','Es gibt keinen Gott außer Allah':'Nema boga osim Allaha','O Allah, segne Muhammad':'Allahu, blagoslovi Muhammeda','Ich bitte Allah um Vergebung':'Molim Allaha za oprost','Es gibt keine Macht und keine Kraft außer durch Allah':'Nema snage ni moći osim uz Allaha',
 'SubhanAllah':'Subhanallah','Alhamdulillah':'Elhamdulillah','Allahu Akbar':'Allahu ekber','La ilaha illallah':'La ilahe illallah','Salawat':'Salavat','Astaghfirullah':'Estagfirullah','La hawla wa la quwwata illa billah':'La havle ve la kuvvete illa billah',
 'Fortschritt heute':'Današnji napredak','Eigenen Zikr hinzufügen':'Dodaj svoj zikr','Alle zurücksetzen':'Resetuj sve','Deine Statistik':'Tvoja statistika','Tag':'Dan','Woche':'Sedmica','Monat':'Mjesec','Ø pro Tag':'Ø dnevno','aktive Tage':'aktivni dani','Verlauf':'Tok','Nach Zikr':'Po zikru','Gesamt':'Ukupno','insgesamt':'ukupno','Serie':'niz','beste Serie':'najbolji niz',
@@ -121,7 +121,7 @@ stats(){const days=Array.from({length:range},(_,i)=>ago(range-1-i)),vals=days.ma
   ${range>1?`<h2>Verlauf</h2><div class="bars">${vals.map((v,i)=>`<i style="height:${v/max*100}%" title="${days[i]}: ${v}"></i>`).join('')}</div><div class="row mute"><span>${days[0].slice(5).split('-').reverse().join('.')}.</span><span style="text-align:right">heute</span></div>`:''}
   <h2>Nach Zikr</h2>${rows.map(([n,v])=>`<p>${esc(n)}: ${v}</p><progress max="${top}" value="${v}"></progress>`).join('')}
   <h2>Gesamt</h2>${tiles([[Object.keys(D.days).reduce((a,k)=>a+sum(k),0),'insgesamt'],[s,'Serie'],[b,'beste Serie']])}`},
-duas(){return duasView()},more(){return`<h2>Zählen</h2>${sel('lang','Sprache',[['de','Deutsch'],['bs','Bosanski']])}${sel('sound','Ton',[['true','An'],['false','Aus']])}${sel('mode','Zählmodus',[['goal','Tagesziel'],['round','Runden'],['down','Countdown'],['seq','Gebetsfolge: Favoriten nacheinander']])}
+duas(){return duasView()},more(){return`<h2>Zählen</h2>${sel('lang','Sprache',[['de','Deutsch'],['bs','Bosanski']])}${sel('greet','Begrüßung beim Öffnen',[['true','An'],['false','Aus']])}${sel('sound','Ton',[['true','An'],['false','Aus']])}${sel('mode','Zählmodus',[['goal','Tagesziel'],['round','Runden'],['down','Countdown'],['seq','Gebetsfolge: Favoriten nacheinander']])}
   ${sel('design','Tasbih-Design',[['beads','Perlenkette'],['ring','Ring'],['plain','Große Tippfläche']])}
   ${sel('theme','Erscheinungsbild',[['auto','Wie das Gerät'],['light','Hell'],['dark','Dunkel']])}
   ${sel('vib','Vibration',[['true','An'],['false','Aus']])}
@@ -166,7 +166,7 @@ const acts={
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a;acts[a](b.dataset.v);
   if(!['count','minus','undo','reset','resetall','ics','notify','export','import','edit'].includes(a)){D=(S.p.find(p=>p.id===S.cur)||S.p[0]).d;save();render()}});
-document.addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;D.set[k]=k==='vib'||k==='sound'?e.target.value==='true':e.target.value;if(k==='rem')D.set.seen='';save();render()});
+document.addEventListener('change',e=>{const k=e.target.dataset.s;if(!k)return;D.set[k]=k==='vib'||k==='sound'||k==='greet'?e.target.value==='true':e.target.value;if(k==='rem')D.set.seen='';save();render()});
 $('#dlg').addEventListener('close',()=>{if($('#dlg').returnValue!=='ok')return;const f=$('#form').elements,o={n:f.n.value.trim(),ar:f.ar.value.trim(),t:f.t.value.trim(),g:Math.max(1,Math.floor(+f.g.value)||33)};
   if(!o.n)return;if(editId)Object.assign(D.z.find(z=>z.id===editId),o);else{const id=uid();D.z.push({id,fav:true,...o});D.sel=id}save();render()});
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&tab==='home'&&!e.repeat&&!e.target.closest('button,input,select,dialog')){e.preventDefault();count()}});
@@ -180,3 +180,19 @@ addEventListener('storage',e=>{if(e.key===KEY){load();render()}});
 load();save();render();remind();
 navigator.storage?.persist?.();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// Begrüßung: höchstens einmal am Tag, Ton erst nach Berührung (Vorgabe der Browser)
+function welcome(){const K='zikrpro.greet';let seen;try{seen=localStorage.getItem(K)}catch(e){}
+  if(D.set.greet===false||seen===iso())return;
+  const d=document.createElement('div'),bs=D.set.lang==='bs';d.id='welcome';d.setAttribute('role','dialog');
+  d.innerHTML=`<div class="arch"><div class="star">۞</div><p class="ar" lang="ar" dir="rtl">السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ</p>
+  <p class="tr">${bs?'Es-selâmu alejkum ve rahmetullâhi ve berekâtuhu':'As-salâmu alaikum wa rahmatullâhi wa barakâtuh'}</p>
+  <p class="s">${bs?'Mir neka je s tobom, Allahova milost i Njegov blagoslov':'Friede sei mit dir, die Barmherzigkeit Allahs und Sein Segen'}</p>
+  <button class="go">▶ ${bs?'Poslušaj selam i počni':'Gruß hören und starten'}</button><button class="skip">${bs?'Počni bez zvuka':'Ohne Ton starten'}</button></div>`;
+  document.body.append(d);
+  // als Blob laden, damit es auch offline und auf dem iPhone abspielt
+  const a=new Audio();fetch('gruss.m4a').then(r=>r.ok?r.blob():Promise.reject()).then(b=>a.src=URL.createObjectURL(b)).catch(()=>{});
+  const close=()=>{try{localStorage.setItem(K,iso())}catch(e){}d.classList.add('out');setTimeout(()=>d.remove(),400)};
+  d.querySelector('.skip').onclick=()=>{a.pause();close()};
+  d.querySelector('.go').onclick=e=>{e.target.disabled=true;if(!a.src)a.src='gruss.m4a';a.onended=a.onerror=close;a.play().catch(close);setTimeout(close,12000)}}
+welcome();

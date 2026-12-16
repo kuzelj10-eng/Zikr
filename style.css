@@ -58,3 +58,7 @@ nav button.on{background:linear-gradient(135deg,#1d6b55,#0f3d32);color:#f3d999;b
 .item h2{margin:0 0 6px}.ar.dua{font-size:25px;line-height:2.1;white-space:pre-line;margin-bottom:8px}
 nav{gap:5px;padding:6px}nav button{font-size:11px}
 .tr{font-style:italic;font-size:16px;line-height:1.7;white-space:pre-line;margin:6px 0 10px}.hero .tr{text-align:center;color:#f3d999;margin:2px 0}
+#welcome{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:var(--bg);overflow:auto;transition:opacity .4s}#welcome.out{opacity:0;pointer-events:none}
+#welcome .arch{width:100%;max-width:340px;text-align:center;padding:56px 22px 24px;border-radius:180px 180px 28px 28px;border:2px solid #d3ae66;color:#fbf6e9;background:linear-gradient(170deg,#1c5e4c,#08231d)}
+#welcome .star{font-size:30px;color:#e8c479}#welcome .ar{color:#f3d999;margin:14px 0 6px}#welcome .s{font-size:13px;color:#cfe0d8;margin-bottom:24px}
+#welcome button{display:block;width:100%;margin-top:8px;box-shadow:none}#welcome .go{background:#e8c479;color:#14302a;border:0}#welcome .skip{background:none;border:0;color:#cfe0d8;font-size:14px}
