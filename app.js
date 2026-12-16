@@ -6,11 +6,13 @@ const iso=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return iso(d)};
 const Z=(id,n,ar,t,g,fav=true)=>({id,n,ar,t,g,fav});
 const CH=['sub','ham','akb','lai'];
-function mig(d){if(d.ver===3)return d;
+function mig(d){if(d.ver===4)return d;
+  const up=()=>{const z=d.z.find(z=>z.id==='lai');if(z){z.ar='لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ';z.t='Es gibt keinen Gott außer Allah, allein, ohne Teilhaber. Ihm gehören Herrschaft und Lob, und Er hat Macht über alles.'}d.ver=4;return d};
+  if(d.ver===3)return up();
   const def=[Z('sub','SubhanAllah','سُبْحَانَ اللّٰه','Gepriesen sei Allah',33),Z('ham','Alhamdulillah','اَلْحَمْدُ لِلّٰه','Alles Lob gebührt Allah',33),Z('akb','Allahu Akbar','اَللّٰهُ أَكْبَر','Allah ist am größten',33),Z('lai','La ilaha illallah','لَا إِلٰهَ إِلَّا اللّٰه','Es gibt keinen Gott außer Allah',1),Z('sal','Salawat','اَللّٰهُمَّ صَلِّ عَلَىٰ مُحَمَّد','O Allah, segne Muhammad',100),Z('ist','Astaghfirullah','أَسْتَغْفِرُ اللّٰه','Ich bitte Allah um Vergebung',100),Z('haw','La hawla wa la quwwata illa billah','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰه','Es gibt keine Macht und keine Kraft außer durch Allah',100)];
   d.z=[...def.map(x=>({...(d.z.find(z=>z.id===x.id)||x),g:x.g,fav:true})),...d.z.filter(z=>!def.some(x=>x.id===z.id))];
-  d.set.lang??='de';d.set.sound??=true;d.ver=3;return d}
-const BS={'Zählen':'Brojač','Adhkar':'Zikrovi','Statistik':'Statistika','Mehr':'Više','Rückgängig':'Poništi','Zurücksetzen':'Resetuj','heute':'danas','Tage in Folge':'dana zaredom','Ziele':'ciljevi','von':'od','noch übrig':'preostalo','Runde':'Krug','Tasbih':'Tesbih',
+  d.set.lang??='de';d.set.sound??=true;return up()}
+const BS={'Duas':'Dove','Es gibt keinen Gott außer Allah, allein, ohne Teilhaber. Ihm gehören Herrschaft und Lob, und Er hat Macht über alles.':'Nema boga osim Allaha, Jedinog, koji nema sudruga. Njemu pripada vlast i hvala i On sve može.','Zählen':'Brojač','Adhkar':'Zikrovi','Statistik':'Statistika','Mehr':'Više','Rückgängig':'Poništi','Zurücksetzen':'Resetuj','heute':'danas','Tage in Folge':'dana zaredom','Ziele':'ciljevi','von':'od','noch übrig':'preostalo','Runde':'Krug','Tasbih':'Tesbih',
 'Gepriesen sei Allah':'Slavljen neka je Allah','Alles Lob gebührt Allah':'Hvala pripada Allahu','Allah ist am größten':'Allah je najveći','Es gibt keinen Gott außer Allah':'Nema boga osim Allaha','O Allah, segne Muhammad':'Allahu, blagoslovi Muhammeda','Ich bitte Allah um Vergebung':'Molim Allaha za oprost','Es gibt keine Macht und keine Kraft außer durch Allah':'Nema snage ni moći osim uz Allaha',
 'SubhanAllah':'Subhanallah','Alhamdulillah':'Elhamdulillah','Allahu Akbar':'Allahu ekber','La ilaha illallah':'La ilahe illallah','Salawat':'Salavat','Astaghfirullah':'Estagfirullah','La hawla wa la quwwata illa billah':'La havle ve la kuvvete illa billah',
 'Fortschritt heute':'Današnji napredak','Eigenen Zikr hinzufügen':'Dodaj svoj zikr','Alle zurücksetzen':'Resetuj sve','Deine Statistik':'Tvoja statistika','Tag':'Dan','Woche':'Sedmica','Monat':'Mjesec','Ø pro Tag':'Ø dnevno','aktive Tage':'aktivni dani','Verlauf':'Tok','Nach Zikr':'Po zikru','Gesamt':'Ukupno','insgesamt':'ukupno','Serie':'niz','beste Serie':'najbolji niz',
@@ -119,7 +121,7 @@ stats(){const days=Array.from({length:range},(_,i)=>ago(range-1-i)),vals=days.ma
   ${range>1?`<h2>Verlauf</h2><div class="bars">${vals.map((v,i)=>`<i style="height:${v/max*100}%" title="${days[i]}: ${v}"></i>`).join('')}</div><div class="row mute"><span>${days[0].slice(5).split('-').reverse().join('.')}.</span><span style="text-align:right">heute</span></div>`:''}
   <h2>Nach Zikr</h2>${rows.map(([n,v])=>`<p>${esc(n)}: ${v}</p><progress max="${top}" value="${v}"></progress>`).join('')}
   <h2>Gesamt</h2>${tiles([[Object.keys(D.days).reduce((a,k)=>a+sum(k),0),'insgesamt'],[s,'Serie'],[b,'beste Serie']])}`},
-more(){return`<h2>Zählen</h2>${sel('lang','Sprache',[['de','Deutsch'],['bs','Bosanski']])}${sel('sound','Ton',[['true','An'],['false','Aus']])}${sel('mode','Zählmodus',[['goal','Tagesziel'],['round','Runden'],['down','Countdown'],['seq','Gebetsfolge: Favoriten nacheinander']])}
+duas(){return duasView()},more(){return`<h2>Zählen</h2>${sel('lang','Sprache',[['de','Deutsch'],['bs','Bosanski']])}${sel('sound','Ton',[['true','An'],['false','Aus']])}${sel('mode','Zählmodus',[['goal','Tagesziel'],['round','Runden'],['down','Countdown'],['seq','Gebetsfolge: Favoriten nacheinander']])}
   ${sel('design','Tasbih-Design',[['beads','Perlenkette'],['ring','Ring'],['plain','Große Tippfläche']])}
   ${sel('theme','Erscheinungsbild',[['auto','Wie das Gerät'],['light','Hell'],['dark','Dunkel']])}
   ${sel('vib','Vibration',[['true','An'],['false','Aus']])}
@@ -146,7 +148,7 @@ function render(){
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 const acts={
   lang:()=>{D.set.lang=D.set.lang==='bs'?'de':'bs'},tab:v=>{tab=v;scrollTo(0,0)},count,minus,undo,reset:()=>reset(false),resetall:()=>reset(true),
-  sel:v=>D.sel=v,open:v=>{D.sel=v;tab='home'},range:v=>range=+v,
+  sel:v=>D.sel=v,open:v=>{D.sel=v;tab='home'},range:v=>range=+v,cat:v=>{duaCat=v;scrollTo(0,0)},
   fav:v=>{const z=D.z.find(z=>z.id===v);z.fav=!z.fav},
   edit:v=>{editId=v;const f=$('#form'),z=D.z.find(z=>z.id===v)||{n:'',ar:'',t:'',g:33};f.reset();['n','ar','t','g'].forEach(k=>f.elements[k].value=z[k]);$('#dt').textContent=v?'Zikr bearbeiten':'Neuer Zikr';translate();$('#dlg').returnValue='';$('#dlg').showModal()},
   del:v=>{if(D.z.length<2)return toast('Ein Zikr muss bleiben');if(confirm(t('Diesen Zikr und seine Statistik löschen?'))){D.z=D.z.filter(z=>z.id!==v);[D.days,D.off].forEach(o=>Object.values(o).forEach(d=>delete d[v]));D.undo=[];if(D.sel===v)D.sel=D.z[0].id}},

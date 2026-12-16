@@ -54,3 +54,6 @@ nav button.on{background:linear-gradient(135deg,#1d6b55,#0f3d32);color:#f3d999;b
 .fx.big{background:#08231dcc;animation-duration:2.6s}.fx.big b{font-size:96px}
 @keyframes pop{from{transform:scale(.4)}}@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}@keyframes fade{80%{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){.fx i{display:none}.fx div{animation:none}}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.cats button{font-size:14px}
+.item h2{margin:0 0 6px}.ar.dua{font-size:25px;line-height:2.1;white-space:pre-line;margin-bottom:8px}
+nav{gap:5px;padding:6px}nav button{font-size:11px}

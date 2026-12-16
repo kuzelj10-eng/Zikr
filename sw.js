@@ -1,4 +1,4 @@
-const C='zikr-v3.0', FILES=['./','index.html','style.css','app.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='zikr-v4.0', FILES=['./','index.html','style.css','app.js','duas.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('zikr-')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // Cache zuerst: offline sofort da. Bei Updates die Versionsnummer C erhöhen.
