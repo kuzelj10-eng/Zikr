@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-title" content="Zikr"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="stylesheet" href="style.css">
 </head><body>
-<header><h1>Zikr</h1><button id="who" data-a="tab" data-v="more"></button></header>
+<header><h1>Zikr</h1><span><button id="lang" data-a="lang" aria-label="Sprache / Jezik"></button> <button id="who" data-a="tab" data-v="more"></button></span></header>
 <main id="view"></main>
-<nav><button data-a="tab" data-v="home">Zählen</button><button data-a="tab" data-v="list">Adhkar</button><button data-a="tab" data-v="stats">Statistik</button><button data-a="tab" data-v="more">Mehr</button></nav>
+<nav><button data-a="tab" data-v="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="0 4.2" stroke-width="4"/></svg>Zählen</button><button data-a="tab" data-v="list"><svg viewBox="0 0 24 24"><path d="M4 5h6a2 2 0 012 2v13a3 3 0 00-3-2H4zM20 5h-6a2 2 0 00-2 2v13a3 3 0 013-2h5z"/></svg>Adhkar</button><button data-a="tab" data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V4M19 20v-12"/></svg>Statistik</button><button data-a="tab" data-v="more"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button></nav>
 <dialog id="dlg"><form method="dialog" id="form">
 <h2 id="dt">Zikr</h2>
 <label>Name<input name="n" required maxlength="60"></label>
