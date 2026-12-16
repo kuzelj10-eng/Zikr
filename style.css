@@ -57,3 +57,4 @@ nav button.on{background:linear-gradient(135deg,#1d6b55,#0f3d32);color:#f3d999;b
 .cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.cats button{font-size:14px}
 .item h2{margin:0 0 6px}.ar.dua{font-size:25px;line-height:2.1;white-space:pre-line;margin-bottom:8px}
 nav{gap:5px;padding:6px}nav button{font-size:11px}
+.tr{font-style:italic;font-size:16px;line-height:1.7;white-space:pre-line;margin:6px 0 10px}.hero .tr{text-align:center;color:#f3d999;margin:2px 0}

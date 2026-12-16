@@ -38,4 +38,26 @@ food:['Prophetenmedizin','Poslanikova medicina',[
 let duaCat='after';
 function duasView(){const i=D.set.lang==='bs'?1:0,c=CATS[duaCat];
   const note=duaCat==='food'||duaCat==='pain'?['Ersetzt keinen Arzt. Bei starken oder anhaltenden Beschwerden und bei Diabetes vorher ärztlich beraten lassen.','Ne zamjenjuje ljekara. Kod jakih ili dugotrajnih tegoba i dijabetesa posavjetuj se s ljekarom.'][i]:['Übersetzungen sinngemäß.','Prijevodi po smislu.'][i];
-  return`<div class="cats">${Object.entries(CATS).map(([k,v])=>`<button data-a="cat" data-v="${k}" class="${k===duaCat?'on':''}">${v[i]}</button>`).join('')}</div><p class="mute">${note}</p>${c[2].map(e=>`<article class="item"><h2>${e[i]}</h2>${e[2]?`<p class="ar dua" lang="ar" dir="rtl">${e[2]}</p>`:''}<p>${e[3+i]}</p><p class="mute">${e[5]}</p></article>`).join('')}`}
+  return`<div class="cats">${Object.entries(CATS).map(([k,v])=>`<button data-a="cat" data-v="${k}" class="${k===duaCat?'on':''}">${v[i]}</button>`).join('')}</div><p class="mute">${note}</p>${c[2].map(e=>`<article class="item"><h2>${e[i]}</h2>${e[2]?`<p class="ar dua" lang="ar" dir="rtl">${e[2]}</p>`:''}${trP(TR[e[0]])}<p>${e[3+i]}</p><p class="mute">${e[5]}</p></article>`).join('')}`}
+
+// Lautschrift: eine Grundschreibweise, je Sprache angepasst
+function latin(s){const r=D.set.lang==='bs'?[['sh','š'],['kh','h'],['gh','g'],['th','s'],['dh','z'],['j','dž'],['y','j'],['q','k']]:[['sh','sch'],['j','dsch'],['y','j']];
+  return r.reduce((x,[a,b])=>x.replaceAll(a,b).replaceAll(a[0].toUpperCase()+a.slice(1),b[0].toUpperCase()+b.slice(1)),s)}
+const trP=s=>s?`<p class="tr">${latin(s)}</p>`:'';
+const ZTR={sub:'Subhânallâh',ham:'Al-hamdu lillâh',akb:'Allâhu akbar',lai:'Lâ ilâha illallâhu wahdahu lâ sharîka lah, lahul-mulku wa lahul-hamd, wa huwa ’alâ kulli shayin qadîr',sal:'Allâhumma salli ’alâ Muhammad',ist:'Astaghfirullâh',haw:'Lâ hawla wa lâ quwwata illâ billâh',iftar:'Dhahabadh-dhamau wabtallatil-’urûqu wa thabatal-ajru in shâ Allâh',qadr:'Allâhumma innaka ’afuwwun tuhibbul-’afwa fa’fu ’annî'};
+const TR={
+'Ayat al-Kursi (2:255)':'Allâhu lâ ilâha illâ huwal-hayyul-qayyûm. Lâ ta’khudhuhu sinatun wa lâ nawm. Lahu mâ fis-samâwâti wa mâ fil-ard. Man dhalladhî yashfa’u ’indahu illâ bi-idhnih. Ya’lamu mâ bayna aydîhim wa mâ khalfahum, wa lâ yuhîtûna bishayin min ’ilmihi illâ bimâ shâ. Wasi’a kursiyyuhus-samâwâti wal-ard, wa lâ yaûduhu hifdhuhumâ, wa huwal-’aliyyul-’adhîm.',
+'Ikhlas, Falaq, Nas (112–114)':'Qul huwallâhu ahad. Allâhus-samad. Lam yalid wa lam yûlad. Wa lam yakun lahu kufuwan ahad.\n\nQul a’ûdhu birabbil-falaq. Min sharri mâ khalaq. Wa min sharri ghâsiqin idhâ waqab. Wa min sharrin-naffâthâti fil-’uqad. Wa min sharri hâsidin idhâ hasad.\n\nQul a’ûdhu birabbin-nâs. Malikin-nâs. Ilâhin-nâs. Min sharril-waswâsil-khannâs. Alladhî yuwaswisu fî sudûrin-nâs. Minal-jinnati wan-nâs.',
+'Al-Baqara 285–286':'Âmanar-rasûlu bimâ unzila ilayhi min rabbihi wal-mu’minûn. Kullun âmana billâhi wa malâikatihi wa kutubihi wa rusulih, lâ nufarriqu bayna ahadin min rusulih. Wa qâlû sami’nâ wa ata’nâ, ghufrânaka rabbanâ wa ilaykal-masîr. Lâ yukallifullâhu nafsan illâ wus’ahâ, lahâ mâ kasabat wa ’alayhâ maktasabat. Rabbanâ lâ tuâkhidhnâ in nasînâ aw akhta’nâ. Rabbanâ wa lâ tahmil ’alaynâ isran kamâ hamaltahu ’alalladhîna min qablinâ. Rabbanâ wa lâ tuhammilnâ mâ lâ tâqata lanâ bih. Wa’fu ’annâ, waghfir lanâ, warhamnâ. Anta mawlânâ fansurnâ ’alal-qawmil-kâfirîn.',
+'Dreimal um Vergebung':'Astaghfirullâh (3×). Allâhumma antas-salâmu wa minkas-salâm, tabârakta yâ dhal-jalâli wal-ikrâm.',
+'La mani’a':'Lâ ilâha illallâhu wahdahu lâ sharîka lah, lahul-mulku wa lahul-hamd, wa huwa ’alâ kulli shayin qadîr. Allâhumma lâ mâni’a limâ a’tayt, wa lâ mu’tiya limâ mana’t, wa lâ yanfa’u dhal-jaddi minkal-jadd.',
+'Sayyid al-Istighfar':'Allâhumma anta rabbî lâ ilâha illâ ant, khalaqtanî wa ana ’abduk, wa ana ’alâ ’ahdika wa wa’dika mastata’t. A’ûdhu bika min sharri mâ sana’t. Abûu laka bini’matika ’alayy, wa abûu bidhanbî faghfir lî, fa innahu lâ yaghfirudh-dhunûba illâ ant.',
+'Am Morgen (3×)':'Subhânallâhi wa bihamdih, ’adada khalqih, wa ridâ nafsih, wa zinata ’arshih, wa midâda kalimâtih.',
+'Morgen und Abend (Anfang)':'Morgens: Asbahnâ wa asbahal-mulku lillâh.\nAbends: Amsaynâ wa amsal-mulku lillâh.\nWal-hamdu lillâh, lâ ilâha illallâhu wahdahu lâ sharîka lah.',
+'Beim Hinlegen':'Bismikallâhumma amûtu wa ahyâ.',
+'Beim Aufwachen':'Al-hamdu lillâhil-ladhî ahyânâ ba’da mâ amâtanâ wa ilayhin-nushûr.',
+'Bei Schmerzen':'Bismillâh (3×). A’ûdhu billâhi wa qudratihi min sharri mâ ajidu wa uhâdhir (7×).',
+'Bei Kummer':'Lâ ilâha illallâhul-’adhîmul-halîm. Lâ ilâha illallâhu rabbul-’arshil-’adhîm. Lâ ilâha illallâhu rabbus-samâwâti wa rabbul-ardi wa rabbul-’arshil-karîm.',
+'Bei Sorge und Angst':'Allâhumma innî a’ûdhu bika minal-hammi wal-hazan, wal-’ajzi wal-kasal, wal-jubni wal-bukhl, wa dala’id-dayni wa ghalabatir-rijâl.',
+'Al-Fatiha als Ruqya':'Bismillâhir-rahmânir-rahîm. Al-hamdu lillâhi rabbil-’âlamîn. Ar-rahmânir-rahîm. Mâliki yawmid-dîn. Iyyâka na’budu wa iyyâka nasta’în. Ihdinas-sirâtal-mustaqîm. Sirâtalladhîna an’amta ’alayhim, ghayril-maghdûbi ’alayhim wa lad-dâllîn.'};
+CATS.pain[2].find(e=>e[0]==='Al-Fatiha als Ruqya')[2]='بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ ۝ '+CATS.pain[2].find(e=>e[0]==='Al-Fatiha als Ruqya')[2];
